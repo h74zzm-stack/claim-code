@@ -1,18 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getSession, clearSession } from "../../auth";
 import { matchDiagnoses } from "../../doctor-login/data";
 import { useLang } from "../../lang-provider";
 import BiName from "../../bi-name";
+import AgentAnswer from "../../agent-answer";
 
 const inputCls =
   "w-full rounded-xl border border-brand-100 bg-white px-4 py-3 text-base placeholder:text-brand-900/40 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100";
 
 export default function ConvertReport() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const router = useRouter();
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -24,6 +25,8 @@ export default function ConvertReport() {
   const [report, setReport] = useState("");
   const [errors, setErrors] = useState({});
   const [rows, setRows] = useState(null);
+  const [agent, setAgent] = useState({ status: "idle", text: "" });
+  const reqId = useRef(0);
 
   function convert() {
     const e = {};
@@ -31,8 +34,31 @@ export default function ConvertReport() {
     if (!/^\d{10}$/.test(nid)) e.nid = "errNid";
     if (!report.trim()) e.report = "errReport";
     setErrors(e);
-    if (Object.keys(e).length) return setRows(null);
+    if (Object.keys(e).length) {
+      setAgent({ status: "idle", text: "" });
+      return setRows(null);
+    }
     setRows(matchDiagnoses(report));
+    analyze();
+  }
+
+  // يرسل الملاحظة + لغة الواجهة إلى مسار الخادم الداخلي (المفتاح لا يظهر في المتصفح)
+  async function analyze() {
+    const id = ++reqId.current;
+    setAgent({ status: "loading", text: "" });
+    try {
+      const res = await fetch("/api/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ note: report, lang }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (id !== reqId.current) return;
+      if (!res.ok) setAgent({ status: data.error === "not_configured" ? "notconfigured" : "error", text: "" });
+      else setAgent({ status: "done", text: data.answer || "" });
+    } catch {
+      if (id === reqId.current) setAgent({ status: "error", text: "" });
+    }
   }
 
   const total = rows ? rows.reduce((s, r) => s + r.price, 0) : 0;
@@ -118,6 +144,31 @@ export default function ConvertReport() {
             </table>
           </div>
           <p className="mt-3 text-sm text-brand-900/60">{t("demo")}</p>
+        </section>
+      )}
+
+      {agent.status !== "idle" && (
+        <section className="mt-8 rounded-2xl border border-brand-100 p-6" aria-live="polite">
+          <div className="mb-3 flex items-center gap-3">
+            <span className="rounded-full bg-brand-100 px-3 py-1 text-xs font-bold text-brand-700">AI</span>
+            <h2 className="text-xl font-bold">{t("agentTitle")}</h2>
+          </div>
+          {agent.status === "loading" && (
+            <div className="animate-pulse space-y-3" role="status">
+              <span className="sr-only">{t("agentLoading")}</span>
+              <div className="h-4 w-11/12 rounded bg-brand-100" />
+              <div className="h-4 w-4/5 rounded bg-brand-100" />
+              <div className="h-4 w-2/3 rounded bg-brand-100" />
+            </div>
+          )}
+          {agent.status === "error" && <p className="rounded-xl bg-red-50 p-3 text-red-800">{t("agentError")}</p>}
+          {agent.status === "notconfigured" && <p className="rounded-xl bg-amber-50 p-3 text-amber-800">{t("agentNotConfigured")}</p>}
+          {agent.status === "done" && (
+            <>
+              {agent.text ? <AgentAnswer text={agent.text} /> : <p className="text-brand-900/70">{t("agentEmpty")}</p>}
+              <p className="mt-4 rounded-xl bg-brand-50 p-3 text-sm text-brand-900/70">{t("agentReview")}</p>
+            </>
+          )}
         </section>
       )}
     </main>
