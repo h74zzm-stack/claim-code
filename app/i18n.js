@@ -67,7 +67,12 @@ export const DICT = {
   en: {
     brand: "Claim Code", langBtn: "العربية", langAria: "التبديل إلى العربية",
     home: "Home", demo: "Demo data for display only. Not connected to any real system.", sar: "SAR",
-    codingNotice: "Demo data. Codes are illustrative and not validated against Saudi Health Coding Standards (SBS) or NPHIES.",
+  codingNotice: "Demo data. Codes are illustrative and not validated against Saudi Health Coding Standards (SBS) or NPHIES.",
+        agentTitle: "AI agent analysis", agentLoading: "The agent is analyzing the note...",
+    agentError: "Could not get the agent's reply. Please try again shortly.",
+    agentNotConfigured: "The agent service is not set up yet (the API key is missing on the server).",
+    agentEmpty: "The agent returned no text.",
+    agentReview: "Automated suggestion. Must be reviewed by a medical coder or the doctor before any use.",
         agentTitle: "تحليل الوكيل الذكي", agentLoading: "الوكيل يحلل الملاحظة...",
     agentError: "تعذر الحصول على رد الوكيل. حاول مرة أخرى بعد قليل.",
     agentNotConfigured: "خدمة الوكيل غير مفعّلة بعد (المفتاح غير مضبوط على الخادم).",
