@@ -1,134 +1,176 @@
-export const DICT = {
-  ar: {
-    brand: "كلايم كود", langBtn: "English", langAria: "Switch to English",
-    home: "الرئيسية", demo: "بيانات تجريبية للعرض فقط، وليست مربوطة بأي نظام فعلي.", sar: "ر.س",
-    codingNotice: "بيانات تجريبية. الأكواد للتوضيح فقط وغير معتمدة وفق معايير الترميز الصحي السعودي (SBS) أو منظومة نفيس (NPHIES).",
-    // الرئيسية
-    homeSub: "سجّل دخولك كطبيب، أو تابع مطالباتك من لوحة واحدة.",
-    doctorLogin: "دخول الطبيب", claimsDash: "لوحة المطالبات",
-    // صفحة الطبيب
-    dlSub: "اكتب التقرير بالعربي أو بالإنجليزي وحوّله إلى أكواد طبية.",
-    patientName: "اسم المريض", phName: "مثال: سارة العتيبي", nid: "رقم الهوية", phNid: "10 أرقام",
-    report: "التقرير الطبي",
-    phReport: "مثال: مريض يعاني من ألم حاد في أسفل البطن الأيمن مع ارتفاع حرارة، والفحص يشير إلى التهاب الزائدة الدودية. لديه أيضاً سكري وارتفاع في الضغط. (يمكنك الكتابة بالإنجليزي: Appendicitis, Diabetes, Hypertension)",
-    convert: "تحويل لكود طبي",
-    errName: "اكتب اسم المريض.", errNid: "رقم الهوية يتكون من 10 أرقام.", errReport: "اكتب التقرير الطبي أولاً.",
-    noMatch: "لم نجد تشخيصاً مطابقاً في التقرير. جرّب كتابة اسم التشخيص مثل: الزائدة الدودية، السكري، ضغط الدم، أو Appendicitis, Diabetes, Hypertension.",
-    resultFor: "النتيجة لـ {name}",
-    diagnosis: "التشخيص", icd: "كود ICD-10", cpt: "كود CPT", price: "السعر التقديري", estTotal: "الإجمالي التقديري",
-    // لوحة المطالبات
-    claimsSub: "تابع حالة كل مطالبة، وأعد إرسال المرفوضة بعد التعديل.",
-    searchLabel: "بحث بالاسم أو رقم الهوية", searchPh: "مثال: سارة أو Sara أو 1087654321",
-    export: "تصدير Excel", exporting: "جارٍ التصدير...",
-    tabAll: "الكل",
-    resubmitted: "تمت إعادة إرسال المطالبة {id} وهي الآن قيد المراجعة.",
-    exportedN: "تم تصدير {n} مطالبة إلى ملف Excel.", exportFail: "تعذر إنشاء ملف Excel. حاول مرة أخرى.",
-    viewDetails: "عرض التفاصيل", idShort: "هوية", rejectReason: "سبب الرفض:", resubmit: "إعادة إرسال",
-    emptyClaims: "لا توجد مطالبات مطابقة. جرّب تغيير البحث أو الفلتر.",
-    claimsSheet: "المطالبات", colClaimNo: "رقم المطالبة", colAmount: "المبلغ (ريال)", colDate: "التاريخ",
-    colStatus: "الحالة", colReason: "سبب الرفض",
-    // تفاصيل المطالبة
-    backClaims: "العودة للوحة المطالبات", claimWord: "مطالبة", claimDate: "تاريخ المطالبة",
-    secStatus: "حالة المطالبة", curStatus: "الحالة الحالية:", secPatient: "بيانات المريض",
-    age: "العمر", years: "سنة", gender: "الجنس", phone: "رقم الجوال", doctor: "الطبيب المعالج",
-    insurer: "شركة التأمين", policy: "رقم الوثيقة", secReport: "التقرير الأصلي", secCodes: "جدول الأكواد",
-    claimTotal: "إجمالي المطالبة", print: "طباعة المطالبة", copy: "نسخ الأكواد",
-    copied: "تم نسخ الأكواد.", copyFail: "تعذر النسخ. انسخ الأكواد يدوياً من الجدول.",
-    // رفع مطالبة جديدة
-    newClaim: "رفع مطالبة جديدة", ncSub: "عبّ بيانات المريض وارفع المستندات المطلوبة.",
-    secDocs: "المستندات", docsHint: "الأنواع المسموحة: PDF وJPG وPNG، والحجم الأقصى 10 ميجا لكل ملف.",
-    docReport: "تقرير الطبيب", docInvoice: "الفاتورة", docId: "صورة الهوية", docExtra: "مستند إضافي",
-    required: "مطلوب", optional: "اختياري",
-    chooseFile: "اختيار ملف", changeFile: "تغيير الملف", removeFile: "حذف", noFile: "لم يتم اختيار ملف",
-    errFileRequired: "هذا المستند مطلوب.", errFileType: "نوع الملف غير مسموح. اختر PDF أو JPG أو PNG.",
-    errFileSize: "حجم الملف أكبر من 10 ميجا.", fixErrors: "في حقول تحتاج تعديل. راجع الرسائل الحمراء.",
-    submitClaim: "رفع المطالبة", mbUnit: "ميجا", kbUnit: "ك.ب",
-    successTitle: "تم رفع المطالبة", successText: "رقم مطالبتك {id}. حالتها الآن قيد المراجعة.",
-    submitAnother: "رفع مطالبة أخرى", noUpload: "الملفات لا تُرسل لأي خادم في هذه النسخة التجريبية.",
-    // تسجيل الدخول والتحويل
-    loginSub: "أدخل رقم الهوية وكلمة المرور للمتابعة.", password: "كلمة المرور", loginBtn: "دخول",
-    errPassword: "اكتب كلمة المرور.", errLogin: "رقم الهوية أو كلمة المرور غير صحيحة.",
-    demoAccount: "حساب تجريبي: رقم الهوية / كلمة المرور:", logout: "تسجيل الخروج",
-    convertReport: "تحويل تقرير لكود طبي",
-    // مطالبات محفوظة محلياً
-    saveFail: "تعذر حفظ المطالبة على هذا المتصفح. حاول مرة أخرى.",
-    savedLocal: "حُفظت المطالبة على هذا المتصفح فقط.",
-    dxPending: "بانتظار تحديد التشخيص", secFiles: "المستندات المرفوعة",
-    noCodes: "لم تُحدد الأكواد لهذه المطالبة بعد.",
-    nfTitle: "المطالبة غير موجودة", nfText: "تأكد من رقم المطالبة أو ارجع للوحة المطالبات.",
-    // لوحة المدير
-    dbTitle: "لوحة مدير المستشفى", dbSub: "ملخص المطالبات خلال نوفمبر 2026 (حتى اليوم 12).",
-    dbAccepted: "المطالبات المقبولة", dbRejected: "المطالبات المرفوضة", dbRecovered: "المبلغ المسترد من التأمين",
-    claimsUnit: "مطالبة", sarMonth: "ريال هذا الشهر", rateTitle: "نسبة القبول",
-    rateNote: "الأخضر للمقبولة والأحمر الفاتح للمرفوضة.", rateAria: "نسبة القبول {n}%",
-    chartTitle: "المبلغ المسترد يومياً (ريال)", chartAria: "رسم بياني للمبلغ المسترد يومياً",
-    dayTip: "{d} نوفمبر: {n} ريال", topDay: "أعلى يوم: {n} ريال. الجمعة والسبت (6 و7) بدون مطالبات.",
-  },
-  en: {
-    brand: "Claim Code", langBtn: "العربية", langAria: "التبديل إلى العربية",
-    home: "Home", demo: "Demo data for display only. Not connected to any real system.", sar: "SAR",
-  codingNotice: "Demo data. Codes are illustrative and not validated against Saudi Health Coding Standards (SBS) or NPHIES.",
-        agentTitle: "AI agent analysis", agentLoading: "The agent is analyzing the note...",
-    agentError: "Could not get the agent's reply. Please try again shortly.",
-    agentNotConfigured: "The agent service is not set up yet (the API key is missing on the server).",
-    agentEmpty: "The agent returned no text.",
-    agentReview: "Automated suggestion. Must be reviewed by a medical coder or the doctor before any use.",
-        agentTitle: "تحليل الوكيل الذكي", agentLoading: "الوكيل يحلل الملاحظة...",
-    agentError: "تعذر الحصول على رد الوكيل. حاول مرة أخرى بعد قليل.",
-    agentNotConfigured: "خدمة الوكيل غير مفعّلة بعد (المفتاح غير مضبوط على الخادم).",
-    agentEmpty: "لم يرجع الوكيل نصاً.",
-    agentReview: "اقتراح آلي يحتاج مراجعة مرمّز طبي أو الطبيب قبل أي استخدام.",
-    homeSub: "Sign in as a doctor, or track your claims from a single dashboard.",
-    doctorLogin: "Doctor Login", claimsDash: "Claims Dashboard",
-    dlSub: "Write the report in Arabic or English and convert it into medical codes.",
-    patientName: "Patient name", phName: "e.g. Sara Al-Otaibi", nid: "National ID", phNid: "10 digits",
-    report: "Medical report",
-    phReport: "Example: Patient presents with severe pain in the lower right abdomen and fever. Examination suggests acute appendicitis. Also has diabetes and hypertension. (Arabic works too.)",
-    convert: "Convert to medical codes",
-    errName: "Enter the patient name.", errNid: "National ID must be 10 digits.", errReport: "Write the medical report first.",
-    noMatch: "No matching diagnosis found in the report. Try a diagnosis name such as Appendicitis, Diabetes, Hypertension, or in Arabic: الزائدة الدودية، السكري، ضغط الدم.",
-    resultFor: "Result for {name}",
-    diagnosis: "Diagnosis", icd: "ICD-10 code", cpt: "CPT code", price: "Estimated price", estTotal: "Estimated total",
-    claimsSub: "Track the status of each claim, and resubmit rejected ones after fixing them.",
-    searchLabel: "Search by name or national ID", searchPh: "e.g. Sara, سارة or 1087654321",
-    export: "Export Excel", exporting: "Exporting...",
-    tabAll: "All",
-    resubmitted: "Claim {id} was resubmitted and is now under review.",
-    exportedN: "Exported {n} claims to an Excel file.", exportFail: "Could not create the Excel file. Please try again.",
-    viewDetails: "View details", idShort: "ID", rejectReason: "Rejection reason:", resubmit: "Resubmit",
-    emptyClaims: "No matching claims. Try changing the search or filter.",
-    claimsSheet: "Claims", colClaimNo: "Claim No.", colAmount: "Amount (SAR)", colDate: "Date",
-    colStatus: "Status", colReason: "Rejection reason",
-    backClaims: "Back to claims dashboard", claimWord: "Claim", claimDate: "Claim date",
-    secStatus: "Claim status", curStatus: "Current status:", secPatient: "Patient information",
-    age: "Age", years: "years", gender: "Gender", phone: "Phone number", doctor: "Treating doctor",
-    insurer: "Insurance company", policy: "Policy number", secReport: "Original report", secCodes: "Codes table",
-    claimTotal: "Claim total", print: "Print claim", copy: "Copy codes",
-    copied: "Codes copied.", copyFail: "Could not copy. Copy the codes manually from the table.",
-    newClaim: "Submit a new claim", ncSub: "Fill in the patient details and upload the required documents.",
-    secDocs: "Documents", docsHint: "Allowed types: PDF, JPG, PNG. Maximum 10 MB per file.",
-    docReport: "Doctor's report", docInvoice: "Invoice", docId: "ID image", docExtra: "Additional document",
-    required: "Required", optional: "Optional",
-    chooseFile: "Choose file", changeFile: "Change file", removeFile: "Remove", noFile: "No file selected",
-    errFileRequired: "This document is required.", errFileType: "File type not allowed. Choose PDF, JPG or PNG.",
-    errFileSize: "File is larger than 10 MB.", fixErrors: "Some fields need fixing. Check the red messages.",
-    submitClaim: "Submit claim", mbUnit: "MB", kbUnit: "KB",
-    successTitle: "Claim submitted", successText: "Your claim number is {id}. Its status is now under review.",
-    submitAnother: "Submit another claim", noUpload: "Files are not sent to any server in this demo.",
-    loginSub: "Enter your national ID and password to continue.", password: "Password", loginBtn: "Sign in",
-    errPassword: "Enter the password.", errLogin: "National ID or password is incorrect.",
-    demoAccount: "Demo account: national ID / password:", logout: "Sign out",
-    convertReport: "Convert a report to medical codes",
-    saveFail: "Could not save the claim in this browser. Please try again.",
-    savedLocal: "The claim is saved in this browser only.",
-    dxPending: "Diagnosis pending", secFiles: "Uploaded documents",
-    noCodes: "Codes have not been determined for this claim yet.",
-    nfTitle: "Claim not found", nfText: "Check the claim number or go back to the claims dashboard.",
-    dbTitle: "Hospital Manager Dashboard", dbSub: "Claims summary for November 2026 (through the 12th).",
-    dbAccepted: "Accepted claims", dbRejected: "Rejected claims", dbRecovered: "Amount recovered from insurers",
-    claimsUnit: "claims", sarMonth: "SAR this month", rateTitle: "Acceptance rate",
-    rateNote: "Green is accepted, light red is rejected.", rateAria: "Acceptance rate {n}%",
-    chartTitle: "Amount recovered per day (SAR)", chartAria: "Bar chart of the amount recovered per day",
-    dayTip: "Nov {d}: {n} SAR", topDay: "Best day: {n} SAR. Friday and Saturday (6 and 7) had no claims.",
-  },
-};
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { getSession, clearSession } from "../../auth";
+import { matchDiagnoses } from "../../doctor-login/data";
+import { useLang } from "../../lang-provider";
+import BiName from "../../bi-name";
+import AgentAnswer from "../../agent-answer";
+
+const inputCls =
+  "w-full rounded-xl border border-brand-100 bg-white px-4 py-3 text-base placeholder:text-brand-900/40 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100";
+
+export default function ConvertReport() {
+  const { t, lang } = useLang();
+  const router = useRouter();
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (!getSession()) router.replace("/doctor-login");
+    else setReady(true);
+  }, [router]);
+  const [name, setName] = useState("");
+  const [nid, setNid] = useState("");
+  const [report, setReport] = useState("");
+  const [errors, setErrors] = useState({});
+  const [rows, setRows] = useState(null);
+  const [agent, setAgent] = useState({ status: "idle", text: "" });
+  const reqId = useRef(0);
+
+  function convert() {
+    const e = {};
+    if (!name.trim()) e.name = "errName";
+    if (!/^\d{10}$/.test(nid)) e.nid = "errNid";
+    if (!report.trim()) e.report = "errReport";
+    setErrors(e);
+    if (Object.keys(e).length) {
+      setAgent({ status: "idle", text: "" });
+      return setRows(null);
+    }
+    setRows(matchDiagnoses(report));
+    analyze();
+  }
+
+  // يرسل الملاحظة + لغة الواجهة إلى مسار الخادم الداخلي (المفتاح لا يظهر في المتصفح)
+  async function analyze() {
+    const id = ++reqId.current;
+    setAgent({ status: "loading", text: "" });
+    try {
+      const res = await fetch("/api/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ note: report, lang }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (id !== reqId.current) return;
+      if (!res.ok) setAgent({ status: data.error === "not_configured" ? "notconfigured" : "error", text: "" });
+      else setAgent({ status: "done", text: data.answer || "" });
+    } catch {
+      if (id === reqId.current) setAgent({ status: "error", text: "" });
+    }
+  }
+
+  const total = rows ? rows.reduce((s, r) => s + r.price, 0) : 0;
+
+  if (!ready) return null;
+
+  return (
+    <main className="mx-auto min-h-[calc(100vh-4rem)] max-w-3xl px-6 pb-10 pt-4">
+      <div className="flex items-center justify-between">
+        <Link href="/claims" className="text-sm text-brand-600 hover:underline">{t("claimsDash")}</Link>
+        <button onClick={() => { clearSession(); router.push("/doctor-login"); }} className="text-sm text-brand-600 hover:underline">{t("logout")}</button>
+      </div>
+      <h1 className="mt-4 text-3xl font-bold">{t("convertReport")}</h1>
+      <p className="mt-2 text-brand-900/70">{t("dlSub")}</p>
+
+      <div className="mt-8 grid gap-5 sm:grid-cols-2">
+        <div>
+          <label htmlFor="name" className="mb-2 block font-medium">{t("patientName")}</label>
+          <input id="name" className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder={t("phName")} />
+          {errors.name && <p className="mt-1 text-sm text-red-600">{t(errors.name)}</p>}
+        </div>
+        <div>
+          <label htmlFor="nid" className="mb-2 block font-medium">{t("nid")}</label>
+          <input id="nid" dir="ltr" className={`${inputCls} text-start`} inputMode="numeric" maxLength={10} value={nid} onChange={(e) => setNid(e.target.value.replace(/\D/g, ""))} placeholder={t("phNid")} />
+          {errors.nid && <p className="mt-1 text-sm text-red-600">{t(errors.nid)}</p>}
+        </div>
+      </div>
+
+      <div className="mt-5">
+        <label htmlFor="report" className="mb-2 block font-medium">{t("report")}</label>
+        <textarea
+          id="report"
+          rows={10}
+          dir="auto"
+          className={`${inputCls} resize-y leading-8`}
+          value={report}
+          onChange={(e) => setReport(e.target.value)}
+          placeholder={t("phReport")}
+        />
+        {errors.report && <p className="mt-1 text-sm text-red-600">{t(errors.report)}</p>}
+      </div>
+
+      <button
+        onClick={convert}
+        className="mt-6 w-full rounded-xl bg-brand-600 px-6 py-4 text-lg font-medium text-white transition hover:bg-brand-700 sm:w-auto"
+      >
+        {t("convert")}
+      </button>
+
+      {rows && rows.length === 0 && (
+        <p className="mt-8 rounded-xl border border-brand-100 bg-brand-50 p-4 text-brand-900/80">{t("noMatch")}</p>
+      )}
+
+      {rows && rows.length > 0 && (
+        <section className="mt-8" aria-live="polite">
+          <h2 className="mb-3 text-xl font-bold">{t("resultFor", { name })}</h2>
+          <div className="overflow-x-auto rounded-xl border border-brand-100">
+            <table className="w-full min-w-[34rem] text-start">
+              <thead className="bg-brand-50 text-brand-700">
+                <tr>
+                  <th className="px-4 py-3 text-start font-medium">{t("diagnosis")}</th>
+                  <th className="px-4 py-3 text-start font-medium">{t("icd")}</th>
+                  <th className="px-4 py-3 text-start font-medium">{t("cpt")}</th>
+                  <th className="px-4 py-3 text-start font-medium">{t("price")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.icd} className="border-t border-brand-100">
+                    <td className="px-4 py-3"><BiName ar={r.name} en={r.nameEn} /></td>
+                    <td className="px-4 py-3 font-medium tabular-nums"><bdi dir="ltr">{r.icd}</bdi></td>
+                    <td className="px-4 py-3 font-medium tabular-nums"><bdi dir="ltr">{r.cpt}</bdi></td>
+                    <td className="px-4 py-3 tabular-nums">{r.price.toLocaleString("en-US")} {t("sar")}</td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr className="border-t border-brand-100 bg-brand-50/60 font-bold">
+                  <td className="px-4 py-3" colSpan={3}>{t("estTotal")}</td>
+                  <td className="px-4 py-3 tabular-nums">{total.toLocaleString("en-US")} {t("sar")}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          <p className="mt-3 text-sm text-brand-900/60">{t("demo")}</p>
+        </section>
+      )}
+
+      {agent.status !== "idle" && (
+        <section className="mt-8 rounded-2xl border border-brand-100 p-6" aria-live="polite">
+          <div className="mb-3 flex items-center gap-3">
+            <span className="rounded-full bg-brand-100 px-3 py-1 text-xs font-bold text-brand-700">AI</span>
+            <h2 className="text-xl font-bold">{t("agentTitle")}</h2>
+          </div>
+          {agent.status === "loading" && (
+            <div className="animate-pulse space-y-3" role="status">
+              <span className="sr-only">{t("agentLoading")}</span>
+              <div className="h-4 w-11/12 rounded bg-brand-100" />
+              <div className="h-4 w-4/5 rounded bg-brand-100" />
+              <div className="h-4 w-2/3 rounded bg-brand-100" />
+            </div>
+          )}
+          {agent.status === "error" && <p className="rounded-xl bg-red-50 p-3 text-red-800">{t("agentError")}</p>}
+          {agent.status === "notconfigured" && <p className="rounded-xl bg-amber-50 p-3 text-amber-800">{t("agentNotConfigured")}</p>}
+          {agent.status === "done" && (
+            <>
+              {agent.text ? <AgentAnswer text={agent.text} /> : <p className="text-brand-900/70">{t("agentEmpty")}</p>}
+              <p className="mt-4 rounded-xl bg-brand-50 p-3 text-sm text-brand-900/70">{t("agentReview")}</p>
+            </>
+          )}
+        </section>
+      )}
+    </main>
+  );
+}
