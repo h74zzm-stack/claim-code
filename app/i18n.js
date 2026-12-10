@@ -1,3 +1,96 @@
+js
+import { NextResponse } from "next/server";
+
+export const runtime = "nodejs";
+export const maxDuration = 60;
+
+// عنوان خدمة Dify (للسحابة: https://api.dify.ai/v1). يمكن تغييره بمتغير DIFY_API_URL
+const BASE = process.env.DIFY_API_URL || "https://api.dify.ai/v1";
+const MAX_NOTE = 8000;
+
+export async function POST(req) {
+  const key = process.env.DIFY_API_KEY;
+  if (!key) return NextResponse.json({ error: "not_configured" }, { status: 500 });
+
+  let body;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "bad_request" }, { status: 400 });
+  }
+
+  const note = String(body?.note ?? "").trim();
+  const lang = body?.lang === "en" ? "en" : "ar";
+  if (!note) return NextResponse.json({ error: "empty" }, { status: 400 });
+  if (note.length > MAX_NOTE) return NextResponse.json({ error: "too_long" }, { status: 413 });
+
+  // لغة الواجهة تُرسل مع الملاحظة ليرد الوكيل بنفس اللغة
+  const instruction = lang === "en" ? "Reply in English." : "أجب باللغة العربية.";
+
+  try {
+    const res = await fetch(`${BASE}/chat-messages`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        inputs: {},
+        query: `${instruction}\n\n${note}`,
+        response_mode: "blocking",
+        conversation_id: "",
+        user: "claim-code-doctor",
+      }),
+      signal: AbortSignal.timeout(55000),
+    });
+    if (!res.ok) return NextResponse.json({ error: "upstream", status: res.status }, { status: 502 });
+    const data = await res.json();
+    return NextResponse.json({ answer: String(data?.answer ?? "") });
+  } catch {
+    return NextResponse.json({ error: "upstream" }, { status: 502 });
+  }
+}
+
+2. ملف جديد: app/agent-answer.js
+
+js
+"use client";
+
+function inline(text) {
+  return text.split(/(\*\*[^*]+\*\*)/g).map((p, i) =>
+    p.length > 4 && p.startsWith("**") && p.endsWith("**") ? <strong key={i}>{p.slice(2, -2)}</strong> : p
+  );
+}
+
+export default function AgentAnswer({ text }) {
+  const out = [];
+  let list = [];
+  const flush = () => {
+    if (!list.length) return;
+    out.push(
+      <ul key={`u${out.length}`} className="my-2 list-disc space-y-1 ps-6">
+        {list.map((l, i) => <li key={i} dir="auto" className="leading-8">{inline(l)}</li>)}
+      </ul>
+    );
+    list = [];
+  };
+  text.replace(/\r/g, "").split("\n").forEach((raw) => {
+    const line = raw.trim();
+    const item = line.match(/^[-*•]\s+(.*)/) || line.match(/^\d+[.)]\s+(.*)/);
+    if (item) { list.push(item[1]); return; }
+    flush();
+    if (!line) return;
+    const h = line.match(/^#{1,6}\s+(.*)/);
+    out.push(
+      h
+        ? <h3 key={out.length} dir="auto" className="mt-4 text-lg font-bold">{inline(h[1])}</h3>
+        : <p key={out.length} dir="auto" className="my-2 leading-8">{inline(line)}</p>
+    );
+  });
+  flush();
+  return <div>{out}</div>;
+}
+
+3. تعديل app/doctor/convert/page.js: افتحه، اضغط القلم، حدّد الكل بـ Ctrl+A، والصق هذا مكانه:
+
+js
 "use client";
 
 import { useEffect, useRef, useState } from "react";
