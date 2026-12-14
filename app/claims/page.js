@@ -106,7 +106,10 @@ export default function Claims() {
 
   return (
     <main className="mx-auto min-h-[calc(100vh-4rem)] max-w-4xl px-6 pb-10 pt-4">
-      <Link href="/" className="text-sm text-brand-600 hover:underline">{t("home")}</Link>
+      <div className="flex flex-wrap gap-4">
+        <Link href="/" className="text-sm text-brand-600 hover:underline">{t("home")}</Link>
+        <Link href="/codes" className="text-sm text-brand-600 hover:underline">{t("codesBase")}</Link>
+      </div>
       <h1 className="mt-4 text-3xl font-bold">{t("claimsDash")}</h1>
       <p className="mt-2 text-brand-900/70">{t("claimsSub")}</p>
       <div className="mt-5 flex flex-wrap gap-3">

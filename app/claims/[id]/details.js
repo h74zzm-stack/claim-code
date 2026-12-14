@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { STATUS } from "../data";
+import { SETTINGS } from "../../data/codes";
 import { useLang } from "../../lang-provider";
 import BiName from "../../bi-name";
 import Actions from "./actions";
@@ -118,10 +119,11 @@ export default function Details({ claim: initial, id }) {
           <p className="text-brand-900/70">{t("noCodes")}</p>
         ) : (
         <div className="overflow-x-auto rounded-xl border border-brand-100">
-          <table className="w-full min-w-[32rem]">
+          <table className="w-full min-w-[38rem]">
             <thead className="bg-brand-50 text-brand-700">
               <tr>
                 <th className="px-4 py-3 text-start font-medium">{t("diagnosis")}</th>
+                <th className="px-4 py-3 text-start font-medium">{t("careSetting")}</th>
                 <th className="px-4 py-3 text-start font-medium">{t("icd")}</th>
                 <th className="px-4 py-3 text-start font-medium">{t("cpt")}</th>
                 <th className="px-4 py-3 text-start font-medium">{t("price")}</th>
@@ -129,17 +131,20 @@ export default function Details({ claim: initial, id }) {
             </thead>
             <tbody>
               {c.codes.map((x) => (
-                <tr key={x.icd} className="border-t border-brand-100">
-                  <td className="px-4 py-3"><BiName ar={x.name} en={x.nameEn} /></td>
-                  <td className="px-4 py-3 font-medium tabular-nums"><bdi dir="ltr">{x.icd}</bdi></td>
-                  <td className="px-4 py-3 font-medium tabular-nums"><bdi dir="ltr">{x.cpt}</bdi></td>
-                  <td className="px-4 py-3 tabular-nums">{x.price.toLocaleString("en-US")} {t("sar")}</td>
+                <tr key={x.icd || x.en} className="border-t border-brand-100">
+                  <td className="px-4 py-3"><BiName ar={x.name || x.ar} en={x.nameEn || x.en} /></td>
+                  <td className="px-4 py-3">{pick((SETTINGS[x.setting] || SETTINGS.both))}</td>
+                  <td className="px-4 py-3 font-medium tabular-nums"><bdi dir="ltr">{x.icd || DASH}</bdi></td>
+                  <td className="px-4 py-3 font-medium tabular-nums"><bdi dir="ltr">{x.cpt || DASH}</bdi></td>
+                  <td className="px-4 py-3 tabular-nums">
+                    {typeof x.price === "number" ? `${x.price.toLocaleString("en-US")} ${t("sar")}` : DASH}
+                  </td>
                 </tr>
               ))}
             </tbody>
             <tfoot>
               <tr className="border-t border-brand-100 bg-brand-50/60 font-bold">
-                <td className="px-4 py-3" colSpan={3}>{t("claimTotal")}</td>
+                <td className="px-4 py-3" colSpan={4}>{t("claimTotal")}</td>
                 <td className="px-4 py-3 tabular-nums">{c.amount.toLocaleString("en-US")} {t("sar")}</td>
               </tr>
             </tfoot>

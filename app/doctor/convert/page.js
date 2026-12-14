@@ -4,13 +4,48 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getSession, clearSession } from "../../auth";
-import { matchDiagnoses } from "../../doctor-login/data";
+import { matchCodes } from "../../data/match";
+import { SETTINGS, SECTIONS } from "../../data/codes";
 import { useLang } from "../../lang-provider";
 import BiName from "../../bi-name";
 import AgentAnswer from "../../agent-answer";
 
 const inputCls =
   "w-full rounded-xl border border-brand-100 bg-white px-4 py-3 text-base placeholder:text-brand-900/40 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100";
+
+const DASH = "—";
+
+function TypeBadge({ type }) {
+  const { t } = useLang();
+  const dx = type !== "proc";
+  return (
+    <span className={`rounded-full px-3 py-1 text-xs font-bold ${dx ? "bg-brand-100 text-brand-700" : "bg-amber-50 text-amber-700 ring-1 ring-amber-200"}`}>
+      {dx ? t("typeDx") : t("typeProc")}
+    </span>
+  );
+}
+
+function CodeCell({ row }) {
+  const { t } = useLang();
+  if (row.icd) return <bdi dir="ltr" className="font-medium tabular-nums">{row.icd}</bdi>;
+  return (
+    <span className="rounded-full bg-amber-50 px-2 py-1 text-xs font-medium text-amber-700 ring-1 ring-amber-200">
+      {t("needsSbs")}
+    </span>
+  );
+}
+
+function SettingCell({ row }) {
+  const { pick } = useLang();
+  const setting = SETTINGS[row.setting] || SETTINGS.both;
+  const section = row.section ? SECTIONS[row.section] : null;
+  return (
+    <>
+      <span>{pick(setting)}</span>
+      {section && <span className="mt-0.5 block text-sm text-brand-900/60">{pick(section)}</span>}
+    </>
+  );
+}
 
 export default function ConvertReport() {
   const { t, lang } = useLang();
@@ -24,7 +59,7 @@ export default function ConvertReport() {
   const [nid, setNid] = useState("");
   const [report, setReport] = useState("");
   const [errors, setErrors] = useState({});
-  const [rows, setRows] = useState(null);
+  const [result, setResult] = useState(null);
   const [agent, setAgent] = useState({ status: "idle", text: "" });
   const reqId = useRef(0);
 
@@ -36,9 +71,9 @@ export default function ConvertReport() {
     setErrors(e);
     if (Object.keys(e).length) {
       setAgent({ status: "idle", text: "" });
-      return setRows(null);
+      return setResult(null);
     }
-    setRows(matchDiagnoses(report));
+    setResult(matchCodes(report));
     analyze();
   }
 
@@ -61,14 +96,17 @@ export default function ConvertReport() {
     }
   }
 
-  const total = rows ? rows.reduce((s, r) => s + r.price, 0) : 0;
-
   if (!ready) return null;
 
+  const rows = result?.rows ?? [];
+
   return (
-    <main className="mx-auto min-h-[calc(100vh-4rem)] max-w-3xl px-6 pb-10 pt-4">
-      <div className="flex items-center justify-between">
-        <Link href="/claims" className="text-sm text-brand-600 hover:underline">{t("claimsDash")}</Link>
+    <main className="mx-auto min-h-[calc(100vh-4rem)] max-w-4xl px-6 pb-10 pt-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex gap-4">
+          <Link href="/claims" className="text-sm text-brand-600 hover:underline">{t("claimsDash")}</Link>
+          <Link href="/codes" className="text-sm text-brand-600 hover:underline">{t("codesBase")}</Link>
+        </div>
         <button onClick={() => { clearSession(); router.push("/doctor-login"); }} className="text-sm text-brand-600 hover:underline">{t("logout")}</button>
       </div>
       <h1 className="mt-4 text-3xl font-bold">{t("convertReport")}</h1>
@@ -108,18 +146,23 @@ export default function ConvertReport() {
         {t("convert")}
       </button>
 
-      {rows && rows.length === 0 && (
+      {result && rows.length === 0 && (
         <p className="mt-8 rounded-xl border border-brand-100 bg-brand-50 p-4 text-brand-900/80">{t("noMatch")}</p>
       )}
 
-      {rows && rows.length > 0 && (
+      {result && rows.length > 0 && (
         <section className="mt-8" aria-live="polite">
           <h2 className="mb-3 text-xl font-bold">{t("resultFor", { name })}</h2>
+          <p className="mb-3 text-sm text-brand-900/70">
+            {t("matchSummary", { dx: result.diagnoses.length, proc: result.procedures.length })}
+          </p>
           <div className="overflow-x-auto rounded-xl border border-brand-100">
-            <table className="w-full min-w-[34rem] text-start">
+            <table className="w-full min-w-[46rem] text-start">
               <thead className="bg-brand-50 text-brand-700">
                 <tr>
                   <th className="px-4 py-3 text-start font-medium">{t("diagnosis")}</th>
+                  <th className="px-4 py-3 text-start font-medium">{t("type")}</th>
+                  <th className="px-4 py-3 text-start font-medium">{t("careSetting")}</th>
                   <th className="px-4 py-3 text-start font-medium">{t("icd")}</th>
                   <th className="px-4 py-3 text-start font-medium">{t("cpt")}</th>
                   <th className="px-4 py-3 text-start font-medium">{t("price")}</th>
@@ -127,22 +170,29 @@ export default function ConvertReport() {
               </thead>
               <tbody>
                 {rows.map((r) => (
-                  <tr key={r.icd} className="border-t border-brand-100">
-                    <td className="px-4 py-3"><BiName ar={r.name} en={r.nameEn} /></td>
-                    <td className="px-4 py-3 font-medium tabular-nums"><bdi dir="ltr">{r.icd}</bdi></td>
-                    <td className="px-4 py-3 font-medium tabular-nums"><bdi dir="ltr">{r.cpt}</bdi></td>
-                    <td className="px-4 py-3 tabular-nums">{r.price.toLocaleString("en-US")} {t("sar")}</td>
+                  <tr key={`${r.type}-${r.en}`} className="border-t border-brand-100 align-top">
+                    <td className="px-4 py-3"><BiName ar={r.ar} en={r.en} /></td>
+                    <td className="px-4 py-3"><TypeBadge type={r.type} /></td>
+                    <td className="px-4 py-3"><SettingCell row={r} /></td>
+                    <td className="px-4 py-3"><CodeCell row={r} /></td>
+                    <td className="px-4 py-3 tabular-nums">
+                      {r.cpt ? <bdi dir="ltr" className="font-medium">{r.cpt}</bdi> : <span className="text-brand-900/40">{DASH}</span>}
+                    </td>
+                    <td className="px-4 py-3 tabular-nums">
+                      {typeof r.price === "number" ? `${r.price.toLocaleString("en-US")} ${t("sar")}` : <span className="text-brand-900/40">{DASH}</span>}
+                    </td>
                   </tr>
                 ))}
               </tbody>
               <tfoot>
                 <tr className="border-t border-brand-100 bg-brand-50/60 font-bold">
-                  <td className="px-4 py-3" colSpan={3}>{t("estTotal")}</td>
-                  <td className="px-4 py-3 tabular-nums">{total.toLocaleString("en-US")} {t("sar")}</td>
+                  <td className="px-4 py-3" colSpan={5}>{t("estTotal")}</td>
+                  <td className="px-4 py-3 tabular-nums">{result.total.toLocaleString("en-US")} {t("sar")}</td>
                 </tr>
               </tfoot>
             </table>
           </div>
+          {result.unpricedCount > 0 && <p className="mt-3 text-sm text-brand-900/70">{t("unpricedNote")}</p>}
           <p className="mt-3 text-sm text-brand-900/60">{t("demo")}</p>
         </section>
       )}

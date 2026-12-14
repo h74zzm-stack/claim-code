@@ -35,6 +35,12 @@ export default function Home() {
           >
             {t("claimsDash")}
           </Link>
+          <Link
+            href="/codes"
+            className="mt-2 text-sm font-medium text-brand-600 hover:underline"
+          >
+            {t("codesBase")}
+          </Link>
         </div>
       </div>
     </main>

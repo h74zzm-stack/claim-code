@@ -112,7 +112,7 @@ export const CLAIMS = RAW.map((c) => {
     codes,
     diagnosis: { ar: codes[0].name, en: codes[0].nameEn },
     icd: codes[0].icd,
-    amount: codes.reduce((s, x) => s + x.price, 0),
+    amount: codes.reduce((s, x) => s + (typeof x.price === "number" ? x.price : 0), 0),
   };
 });
 
