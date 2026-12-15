@@ -1,8 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { nextClaimId, saveLocalClaim } from "../store";
+import { clearConvertDraft, loadConvertDraft } from "../draft";
+import { getSession } from "../../auth";
+import { SETTINGS } from "../../data/codes";
+import BiName from "../../bi-name";
 import { useLang } from "../../lang-provider";
 
 const MAX = 10 * 1024 * 1024;
@@ -20,7 +24,8 @@ const inputCls =
   "w-full rounded-xl border border-brand-100 bg-white px-4 py-4 text-lg placeholder:text-brand-900/40 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100";
 
 export default function NewClaim() {
-  const { t } = useLang();
+  const { t, pick } = useLang();
+  const [draft, setDraft] = useState(null);
   const [name, setName] = useState("");
   const [nid, setNid] = useState("");
   const [files, setFiles] = useState({});
@@ -29,6 +34,21 @@ export default function NewClaim() {
   const [errors, setErrors] = useState({});
   const [done, setDone] = useState(null);
   const [saveErr, setSaveErr] = useState(false);
+
+  // نتيجة صفحة التحويل (إن وُجدت) تملأ اسم المريض والهوية والأكواد
+  useEffect(() => {
+    const d = loadConvertDraft();
+    if (d) {
+      setDraft(d);
+      if (d.name) setName(d.name);
+      if (d.nid) setNid(d.nid);
+    }
+  }, []);
+
+  function removeDraft() {
+    clearConvertDraft();
+    setDraft(null);
+  }
 
   function size(f) {
     return f.size >= 1048576
@@ -64,24 +84,35 @@ export default function NewClaim() {
     const bad = Object.keys(e).length || Object.values(fe).some(Boolean);
     if (bad) return;
     const id = nextClaimId();
+    const rows = draft?.rows || [];
+    const dx = rows.find((r) => r.type !== "proc") || rows[0];
+    const amount = rows.reduce((s, r) => s + (typeof r.price === "number" ? r.price : 0), 0);
+    const session = getSession();
     const ok = saveLocalClaim({
       id,
       patient: { ar: name.trim(), en: name.trim() },
       nid,
       date: new Date().toISOString().slice(0, 10),
       status: "review",
-      diagnosis: { ar: "بانتظار تحديد التشخيص", en: "Diagnosis pending" },
-      icd: "",
-      amount: 0,
-      codes: [],
+      diagnosis: dx ? { ar: dx.ar, en: dx.en } : { ar: "بانتظار تحديد التشخيص", en: "Diagnosis pending" },
+      icd: dx?.icd || "",
+      amount,
+      codes: rows,
+      report: draft?.report ? { ar: draft.report, en: draft.report } : undefined,
+      doctor: session?.name,
       files: SLOTS.filter((x) => files[x.key]).map((x) => ({ label: x.label, name: files[x.key].name })),
     });
     setSaveErr(!ok);
-    if (ok) setDone(id);
+    if (ok) {
+      clearConvertDraft();
+      setDraft(null);
+      setDone(id);
+    }
   }
 
   function reset() {
     setName(""); setNid(""); setFiles({}); setFileErr({}); setErrors({}); setDone(null); setSaveErr(false);
+    setDraft(null); clearConvertDraft();
     setKeys((k) => Object.fromEntries(SLOTS.map((s) => [s.key, (k[s.key] || 0) + 1])));
   }
 
@@ -130,6 +161,57 @@ export default function NewClaim() {
           </div>
         </div>
       </section>
+
+      {draft && draft.rows.length > 0 && (
+        <section className="mt-6 rounded-2xl border border-brand-100 p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-bold">{t("claimCodesFromConvert")}</h2>
+            <div className="flex flex-wrap gap-4">
+              <Link href="/doctor/convert" className="text-sm text-brand-600 hover:underline">{t("backToConvert")}</Link>
+              <button onClick={removeDraft} className="text-sm text-red-600 hover:underline">{t("removeConvertCodes")}</button>
+            </div>
+          </div>
+          <p className="mt-1 text-sm text-brand-900/70">{t("claimCodesHint")}</p>
+          <div className="mt-4 overflow-x-auto rounded-xl border border-brand-100">
+            <table className="w-full min-w-[34rem] text-start">
+              <thead className="bg-brand-50 text-brand-700">
+                <tr>
+                  <th className="px-4 py-3 text-start font-medium">{t("diagnosis")}</th>
+                  <th className="px-4 py-3 text-start font-medium">{t("careSetting")}</th>
+                  <th className="px-4 py-3 text-start font-medium">{t("icd")}</th>
+                  <th className="px-4 py-3 text-start font-medium">{t("price")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {draft.rows.map((r) => (
+                  <tr key={`${r.type}-${r.en}`} className="border-t border-brand-100 align-top">
+                    <td className="px-4 py-3"><BiName ar={r.ar} en={r.en} /></td>
+                    <td className="px-4 py-3">{pick(SETTINGS[r.setting] || SETTINGS.both)}</td>
+                    <td className="px-4 py-3 font-medium tabular-nums">
+                      {r.icd ? <bdi dir="ltr">{r.icd}</bdi> : (
+                        <span className="rounded-full bg-amber-50 px-2 py-1 text-xs font-medium text-amber-700 ring-1 ring-amber-200">
+                          {t("needsSbs")}
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3 tabular-nums">
+                      {typeof r.price === "number" ? `${r.price.toLocaleString("en-US")} ${t("sar")}` : "—"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr className="border-t border-brand-100 bg-brand-50/60 font-bold">
+                  <td className="px-4 py-3" colSpan={3}>{t("estTotal")}</td>
+                  <td className="px-4 py-3 tabular-nums">
+                    {(draft.total ?? 0).toLocaleString("en-US")} {t("sar")}
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </section>
+      )}
 
       <section className="mt-6 rounded-2xl border border-brand-100 p-6">
         <h2 className="text-lg font-bold">{t("secDocs")}</h2>

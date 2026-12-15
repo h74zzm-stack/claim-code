@@ -9,7 +9,7 @@ export default function Actions({ codes }) {
 
   async function copy() {
     const text = codes
-      .map((c) => `${c.name} / ${c.nameEn} | ICD-10: ${c.icd} | CPT: ${c.cpt}`)
+      .map((c) => `${c.name} / ${c.nameEn} | ICD-10: ${c.icd || "—"} | CPT: ${c.cpt || "—"}`)
       .join("\n");
     try {
       await navigator.clipboard.writeText(text);

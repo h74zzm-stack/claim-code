@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getSession, clearSession } from "../../auth";
 import { matchCodes } from "../../data/match";
+import { saveConvertDraft, slimCode } from "../../claims/draft";
 import { SETTINGS, SECTIONS } from "../../data/codes";
 import { useLang } from "../../lang-provider";
 import BiName from "../../bi-name";
@@ -75,6 +76,20 @@ export default function ConvertReport() {
     }
     setResult(matchCodes(report));
     analyze();
+  }
+
+  // ينقل نتيجة التحويل إلى نموذج رفع مطالبة جديدة بنفس الأكواد والبيانات
+  function submitClaim() {
+    if (!result || !result.rows.length) return;
+    saveConvertDraft({
+      name: name.trim(),
+      nid,
+      report,
+      rows: result.rows.map(slimCode),
+      total: result.total,
+      createdAt: Date.now(),
+    });
+    router.push("/claims/new");
   }
 
   // يرسل الملاحظة + لغة الواجهة إلى مسار الخادم الداخلي (المفتاح لا يظهر في المتصفح)
@@ -153,9 +168,17 @@ export default function ConvertReport() {
       {result && rows.length > 0 && (
         <section className="mt-8" aria-live="polite">
           <h2 className="mb-3 text-xl font-bold">{t("resultFor", { name })}</h2>
-          <p className="mb-3 text-sm text-brand-900/70">
-            {t("matchSummary", { dx: result.diagnoses.length, proc: result.procedures.length })}
-          </p>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-brand-900/70">
+              {t("matchSummary", { dx: result.diagnoses.length, proc: result.procedures.length })}
+            </p>
+            <button
+              onClick={submitClaim}
+              className="rounded-xl bg-brand-600 px-5 py-3 font-medium text-white transition hover:bg-brand-700"
+            >
+              {t("submitAsClaim")}
+            </button>
+          </div>
           <div className="overflow-x-auto rounded-xl border border-brand-100">
             <table className="w-full min-w-[46rem] text-start">
               <thead className="bg-brand-50 text-brand-700">

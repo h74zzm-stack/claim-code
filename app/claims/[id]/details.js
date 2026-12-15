@@ -134,7 +134,13 @@ export default function Details({ claim: initial, id }) {
                 <tr key={x.icd || x.en} className="border-t border-brand-100">
                   <td className="px-4 py-3"><BiName ar={x.name || x.ar} en={x.nameEn || x.en} /></td>
                   <td className="px-4 py-3">{pick((SETTINGS[x.setting] || SETTINGS.both))}</td>
-                  <td className="px-4 py-3 font-medium tabular-nums"><bdi dir="ltr">{x.icd || DASH}</bdi></td>
+                  <td className="px-4 py-3 font-medium tabular-nums">
+                    {x.icd ? <bdi dir="ltr">{x.icd}</bdi> : (
+                      <span className="rounded-full bg-amber-50 px-2 py-1 text-xs font-medium text-amber-700 ring-1 ring-amber-200">
+                        {t("needsSbs")}
+                      </span>
+                    )}
+                  </td>
                   <td className="px-4 py-3 font-medium tabular-nums"><bdi dir="ltr">{x.cpt || DASH}</bdi></td>
                   <td className="px-4 py-3 tabular-nums">
                     {typeof x.price === "number" ? `${x.price.toLocaleString("en-US")} ${t("sar")}` : DASH}
