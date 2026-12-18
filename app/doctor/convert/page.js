@@ -15,6 +15,7 @@ const inputCls =
   "w-full rounded-xl border border-brand-100 bg-white px-4 py-3 text-base placeholder:text-brand-900/40 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100";
 
 const DASH = "—";
+const hasExtractedDiagnosisCode = (text) => /\b[A-TV-Z]\d{2}(?:\.[A-Z0-9]{1,4})?\b/i.test(text || "");
 
 function TypeBadge({ type }) {
   const { t } = useLang();
@@ -161,7 +162,7 @@ export default function ConvertReport() {
         {t("convert")}
       </button>
 
-      {result && rows.length === 0 && (
+      {result && rows.length === 0 && !(agent.status === "done" && hasExtractedDiagnosisCode(agent.text)) && (
         <p className="mt-8 rounded-xl border border-brand-100 bg-brand-50 p-4 text-brand-900/80">{t("noMatch")}</p>
       )}
 
