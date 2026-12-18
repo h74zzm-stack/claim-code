@@ -10,6 +10,27 @@
 //   cpt:     كود الإجراء التجريبي المرافق للتشخيص في البيانات القديمة
 //   chapter: الفصل/التخصص (للتوسّع لاحقاً)
 
+export const NPHIES_PRACTICE_CODES = [
+  { code: "01.00", ar: "الطب العام", en: "General Practice" },
+  { code: "02.00", ar: "الطب الباطني", en: "Internal Medicine" },
+  { code: "02.01", ar: "أمراض القلب", en: "Cardiology" },
+  { code: "02.02", ar: "أمراض الجهاز الهضمي", en: "Gastroenterology" },
+  { code: "02.03", ar: "أمراض الغدد الصماء والسكري", en: "Endocrinology" },
+  { code: "02.04", ar: "أمراض الرئة والصدر", en: "Pulmonology" },
+  { code: "02.05", ar: "أمراض الكلى", en: "Nephrology" },
+  { code: "02.06", ar: "أمراض الأعصاب", en: "Neurology" },
+  { code: "03.00", ar: "الجراحة العامة", en: "General Surgery" },
+  { code: "03.01", ar: "جراحة العظام", en: "Orthopedics" },
+  { code: "03.02", ar: "جراحة القلب والصدر", en: "Cardiothoracic Surgery" },
+  { code: "04.00", ar: "طب الأطفال", en: "Pediatrics" },
+  { code: "05.00", ar: "النساء والولادة", en: "Obstetrics and Gynecology" },
+  { code: "06.00", ar: "طب العيون", en: "Ophthalmology" },
+  { code: "07.00", ar: "الأنف والأذن والحنجرة", en: "ENT" },
+  { code: "08.00", ar: "الأمراض الجلدية", en: "Dermatology" },
+  { code: "09.00", ar: "طب الطوارئ", en: "Emergency Medicine" },
+  { code: "10.00", ar: "الطب النفسي", en: "Psychiatry" },
+];
+
 export const SETTINGS = {
   inpatient: { ar: "تنويم", en: "Inpatient" },
   outpatient: { ar: "عيادة", en: "Outpatient" },
