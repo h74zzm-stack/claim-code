@@ -53,8 +53,31 @@ export async function POST(req) {
       console.error("Dify error:", res.status, errBody);
       return NextResponse.json({ error: "upstream", status: res.status }, { status: 502 });
     }
-    const data = await res.json();
-    return NextResponse.json({ answer: String(data?.answer ?? "") });
+        const rawText = await res.text();
+    let answer = "";
+    try {
+      const data = JSON.parse(rawText);
+      answer =
+        data?.answer ||
+        data?.data?.outputs?.answer ||
+        data?.data?.outputs?.text ||
+        data?.outputs?.answer ||
+        data?.outputs?.text ||
+        "";
+    } catch {
+      // في حال أرجع Dify الرد بصيغة تدفق (data: {...})
+      const lines = rawText.split("\n").filter((l) => l.startsWith("data:"));
+      for (const line of lines) {
+        try {
+          const chunk = JSON.parse(line.slice(5));
+          if (chunk.answer) answer += chunk.answer;
+        } catch {}
+      }
+    }
+    if (!answer) console.error("Empty Dify payload:", rawText.slice(0, 500));
+    return NextResponse.json({ answer: String(answer) });
+
+    
   } catch (err) {
     console.error("Analyze route error:", err);
     return NextResponse.json({ error: "upstream" }, { status: 502 });
