@@ -1088,3 +1088,22 @@ export const CODES = [
     keys: ["استبدال صمام", "تافي", "tavi"],
     keysEn: ["valve replacement", "tavi", "tavr"] },
 ];
+
+// ---------------------------------------------------------------------------
+// كتالوج الإجراءات والفحوصات (أسعار تقديرية بالريال، للعرض التجريبي فقط)
+// أكواد CPT أمريكية؛ نفيس تستخدم SBS، فتحتاج مطابقة رسمية قبل أي استخدام فعلي.
+// ---------------------------------------------------------------------------
+export const MEDICAL_PROCEDURES = [
+  { code: "93000", ar: "تخطيط القلب الكهربائي", en: "Electrocardiogram (ECG)", price: 150 },
+  { code: "93306", ar: "تخطيط صدى القلب", en: "Echocardiography", price: 650 },
+  { code: "93458", ar: "قسطرة قلبية تشخيصية", en: "Diagnostic cardiac catheterization", price: 4500 },
+  { code: "71046", ar: "أشعة سينية للصدر", en: "Chest X-Ray (2 views)", price: 180 },
+  { code: "70450", ar: "أشعة مقطعية للرأس", en: "CT Head without contrast", price: 850 },
+  { code: "72148", ar: "رنين مغناطيسي للفقرات القطنية", en: "MRI Lumbar Spine", price: 1400 },
+  { code: "84484", ar: "تحليل إنزيمات القلب", en: "Troponin", price: 220 },
+  { code: "85025", ar: "تحليل صورة الدم الكاملة", en: "Complete Blood Count (CBC)", price: 90 },
+  { code: "83036", ar: "تحليل السكر التراكمي", en: "Hemoglobin A1c", price: 110 },
+  { code: "80061", ar: "تحليل الدهون الكامل", en: "Lipid Panel", price: 160 },
+  { code: "99213", ar: "كشف واستشارة عيادة خارجية", en: "Outpatient Office Visit", price: 200 },
+  { code: "99283", ar: "زيارة قسم الطوارئ", en: "Emergency Department Visit", price: 350 },
+];
