@@ -7,16 +7,30 @@ import { getSession, clearSession } from "../../auth";
 import { matchCodes } from "../../data/match";
 import { saveConvertDraft, slimCode } from "../../claims/draft";
 import { SETTINGS, SECTIONS } from "../../data/codes";
+import { extractPracticeCode } from "../../data/extract";
 import { useLang } from "../../lang-provider";
 import BiName from "../../bi-name";
 import AgentAnswer from "../../agent-answer";
 import Estimator from "./estimator";
 import { buildLines, addAgentProcedures, linesTotal } from "./lines";
+
 const inputCls =
   "w-full rounded-xl border border-brand-100 bg-white px-4 py-3 text-base placeholder:text-brand-900/40 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100";
 
 const DASH = "—";
 const hasExtractedDiagnosisCode = (text) => /\b[A-TV-Z]\d{2}(?:\.[A-Z0-9]{1,4})?\b/i.test(text || "");
+
+// سطر من جدول الإجراءات بنفس شكل صفوف المطابِق، ليبقى نموذج رفع المطالبة يقرؤه كما كان
+const lineToRow = (l) => ({
+  type: "proc",
+  ar: l.ar,
+  en: l.en,
+  cpt: l.cpt || undefined,
+  price: l.price ?? undefined,
+  setting: l.setting || undefined,
+  section: l.section || undefined,
+  qty: l.qty,
+});
 
 function TypeBadge({ type }) {
   const { t } = useLang();
@@ -63,6 +77,8 @@ export default function ConvertReport() {
   const [report, setReport] = useState("");
   const [errors, setErrors] = useState({});
   const [result, setResult] = useState(null);
+  const [lines, setLines] = useState([]);
+  const [practiceCode, setPracticeCode] = useState(null);
   const [agent, setAgent] = useState({ status: "idle", text: "" });
   const reqId = useRef(0);
 
@@ -74,9 +90,14 @@ export default function ConvertReport() {
     setErrors(e);
     if (Object.keys(e).length) {
       setAgent({ status: "idle", text: "" });
+      setLines([]);
+      setPracticeCode(null);
       return setResult(null);
     }
-    setResult(matchCodes(report));
+    const res = matchCodes(report);
+    setResult(res);
+    setLines(buildLines(res.rows)); // الإجراءات التي وجدها المطابِق المحلي
+    setPracticeCode(null);
     analyze();
   }
 
@@ -87,8 +108,14 @@ export default function ConvertReport() {
       name: name.trim(),
       nid,
       report,
-      rows: result.rows.map(slimCode),
-      total: result.total,
+      // التشخيصات + الإجراءات كما عدّلها الطبيب في جدول التقدير
+      rows: [
+        ...result.rows.filter((r) => r.type !== "proc").map(slimCode),
+        ...lines.map((l) => slimCode(lineToRow(l))),
+      ],
+      procedures: lines,
+      practiceCode,
+      total: linesTotal(lines),
       createdAt: Date.now(),
     });
     router.push("/claims/new");
@@ -106,8 +133,15 @@ export default function ConvertReport() {
       });
       const data = await res.json().catch(() => ({}));
       if (id !== reqId.current) return;
-      if (!res.ok) setAgent({ status: data.error === "not_configured" ? "notconfigured" : "error", text: "" });
-      else setAgent({ status: "done", text: data.answer || "" });
+      if (!res.ok) {
+        setAgent({ status: data.error === "not_configured" ? "notconfigured" : "error", text: "" });
+      } else {
+        const text = data.answer || "";
+        setAgent({ status: "done", text });
+        // إجراءات الوكيل تُضاف الناقصة فقط، ولا تغيّر ما عدّله الطبيب
+        setLines((ls) => addAgentProcedures(ls, text));
+        setPracticeCode(extractPracticeCode(text));
+      }
     } catch {
       if (id === reqId.current) setAgent({ status: "error", text: "" });
     }
@@ -116,6 +150,7 @@ export default function ConvertReport() {
   if (!ready) return null;
 
   const rows = result?.rows ?? [];
+  const dxRows = rows.filter((r) => r.type !== "proc");
 
   return (
     <main className="mx-auto min-h-[calc(100vh-4rem)] max-w-4xl px-6 pb-10 pt-4">
@@ -181,46 +216,47 @@ export default function ConvertReport() {
               {t("submitAsClaim")}
             </button>
           </div>
-          <div className="overflow-x-auto rounded-xl border border-brand-100">
-            <table className="w-full min-w-[46rem] text-start">
-              <thead className="bg-brand-50 text-brand-700">
-                <tr>
-                  <th className="px-4 py-3 text-start font-medium">{t("diagnosis")}</th>
-                  <th className="px-4 py-3 text-start font-medium">{t("type")}</th>
-                  <th className="px-4 py-3 text-start font-medium">{t("careSetting")}</th>
-                  <th className="px-4 py-3 text-start font-medium">{t("icd")}</th>
-                  <th className="px-4 py-3 text-start font-medium">{t("cpt")}</th>
-                  <th className="px-4 py-3 text-start font-medium">{t("price")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((r) => (
-                  <tr key={`${r.type}-${r.en}`} className="border-t border-brand-100 align-top">
-                    <td className="px-4 py-3"><BiName ar={r.ar} en={r.en} /></td>
-                    <td className="px-4 py-3"><TypeBadge type={r.type} /></td>
-                    <td className="px-4 py-3"><SettingCell row={r} /></td>
-                    <td className="px-4 py-3"><CodeCell row={r} /></td>
-                    <td className="px-4 py-3 tabular-nums">
-                      {r.cpt ? <bdi dir="ltr" className="font-medium">{r.cpt}</bdi> : <span className="text-brand-900/40">{DASH}</span>}
-                    </td>
-                    <td className="px-4 py-3 tabular-nums">
-                      {typeof r.price === "number" ? `${r.price.toLocaleString("en-US")} ${t("sar")}` : <span className="text-brand-900/40">{DASH}</span>}
-                    </td>
+          {practiceCode && (
+            <p className="mb-3 text-sm text-brand-900/70">
+              {lang === "ar" ? "رمز الممارسة" : "Practice code"}: <bdi dir="ltr" className="font-medium tabular-nums">{practiceCode}</bdi>
+            </p>
+          )}
+          {dxRows.length > 0 && (
+            <div className="overflow-x-auto rounded-xl border border-brand-100">
+              <table className="w-full min-w-[46rem] text-start">
+                <thead className="bg-brand-50 text-brand-700">
+                  <tr>
+                    <th className="px-4 py-3 text-start font-medium">{t("diagnosis")}</th>
+                    <th className="px-4 py-3 text-start font-medium">{t("type")}</th>
+                    <th className="px-4 py-3 text-start font-medium">{t("careSetting")}</th>
+                    <th className="px-4 py-3 text-start font-medium">{t("icd")}</th>
+                    <th className="px-4 py-3 text-start font-medium">{t("cpt")}</th>
+                    <th className="px-4 py-3 text-start font-medium">{t("price")}</th>
                   </tr>
-                ))}
-              </tbody>
-              <tfoot>
-                <tr className="border-t border-brand-100 bg-brand-50/60 font-bold">
-                  <td className="px-4 py-3" colSpan={5}>{t("estTotal")}</td>
-                  <td className="px-4 py-3 tabular-nums">{result.total.toLocaleString("en-US")} {t("sar")}</td>
-                </tr>
-              </tfoot>
-            </table>
-          </div>
-          {result.unpricedCount > 0 && <p className="mt-3 text-sm text-brand-900/70">{t("unpricedNote")}</p>}
-          <p className="mt-3 text-sm text-brand-900/60">{t("demo")}</p>
+                </thead>
+                <tbody>
+                  {dxRows.map((r) => (
+                    <tr key={`${r.type}-${r.en}`} className="border-t border-brand-100 align-top">
+                      <td className="px-4 py-3"><BiName ar={r.ar} en={r.en} /></td>
+                      <td className="px-4 py-3"><TypeBadge type={r.type} /></td>
+                      <td className="px-4 py-3"><SettingCell row={r} /></td>
+                      <td className="px-4 py-3"><CodeCell row={r} /></td>
+                      <td className="px-4 py-3 tabular-nums">
+                        {r.cpt ? <bdi dir="ltr" className="font-medium">{r.cpt}</bdi> : <span className="text-brand-900/40">{DASH}</span>}
+                      </td>
+                      <td className="px-4 py-3 tabular-nums">
+                        {typeof r.price === "number" ? `${r.price.toLocaleString("en-US")} ${t("sar")}` : <span className="text-brand-900/40">{DASH}</span>}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </section>
       )}
+
+      {result && <Estimator lines={lines} setLines={setLines} patientName={name} />}
 
       {agent.status !== "idle" && (
         <section className="mt-8 rounded-2xl border border-brand-100 p-6" aria-live="polite">
