@@ -1106,4 +1106,6 @@ export const MEDICAL_PROCEDURES = [
   { code: "80061", ar: "تحليل الدهون الكامل", en: "Lipid Panel", price: 160 },
   { code: "99213", ar: "كشف واستشارة عيادة خارجية", en: "Outpatient Office Visit", price: 200 },
   { code: "99283", ar: "زيارة قسم الطوارئ", en: "Emergency Department Visit", price: 350 },
+  { cpt: "33405", ar: "استبدال الصمام الأبهري جراحياً (AVR)", en: "Aortic valve replacement (AVR)", price: 38000 },
+{ cpt: "33361", ar: "زراعة الصمام الأبهري بالقسطرة (TAVI)", en: "Transcatheter aortic valve replacement (TAVI)", price: 65000 },
 ];
