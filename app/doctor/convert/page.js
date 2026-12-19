@@ -10,7 +10,8 @@ import { SETTINGS, SECTIONS } from "../../data/codes";
 import { useLang } from "../../lang-provider";
 import BiName from "../../bi-name";
 import AgentAnswer from "../../agent-answer";
-
+import Estimator from "./estimator";
+import { buildLines, addAgentProcedures, linesTotal } from "./lines";
 const inputCls =
   "w-full rounded-xl border border-brand-100 bg-white px-4 py-3 text-base placeholder:text-brand-900/40 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100";
 
