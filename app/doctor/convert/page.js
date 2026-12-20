@@ -7,7 +7,6 @@ import { getSession, clearSession } from "../../auth";
 import { matchCodes } from "../../data/match";
 import { saveConvertDraft, slimCode } from "../../claims/draft";
 import { SETTINGS, SECTIONS } from "../../data/codes";
-
 import { useLang } from "../../lang-provider";
 import BiName from "../../bi-name";
 import AgentAnswer from "../../agent-answer";
@@ -20,7 +19,6 @@ const inputCls =
 const DASH = "—";
 const hasExtractedDiagnosisCode = (text) => /\b[A-TV-Z]\d{2}(?:\.[A-Z0-9]{1,4})?\b/i.test(text || "");
 
-// سطر من جدول الإجراءات بنفس شكل صفوف المطابِق، ليبقى نموذج رفع المطالبة يقرؤه كما كان
 const lineToRow = (l) => ({
   type: "proc",
   ar: l.ar,
@@ -96,19 +94,17 @@ export default function ConvertReport() {
     }
     const res = matchCodes(report);
     setResult(res);
-    setLines(buildLines(res.rows)); // الإجراءات التي وجدها المطابِق المحلي
+    setLines(buildLines(res.rows));
     setPracticeCode(null);
     analyze();
   }
 
-  // ينقل نتيجة التحويل إلى نموذج رفع مطالبة جديدة بنفس الأكواد والبيانات
   function submitClaim() {
     if (!result || !result.rows.length) return;
     saveConvertDraft({
       name: name.trim(),
       nid,
       report,
-      // التشخيصات + الإجراءات كما عدّلها الطبيب في جدول التقدير
       rows: [
         ...result.rows.filter((r) => r.type !== "proc").map(slimCode),
         ...lines.map((l) => slimCode(lineToRow(l))),
@@ -121,8 +117,6 @@ export default function ConvertReport() {
     router.push("/claims/new");
   }
 
-  // يرسل الملاحظة + لغة الواجهة إلى مسار الخادم الداخلي (المفتاح لا يظهر في المتصفح)
-   // يرسل الملاحظة + لغة الواجهة إلى مسار الخادم الداخلي (المفتاح لا يظهر في المتصفح)
   async function analyze() {
     const id = ++reqId.current;
     setAgent({ status: "loading", text: "" });
@@ -139,21 +133,10 @@ export default function ConvertReport() {
       } else {
         const text = data.answer || "";
         setAgent({ status: "done", text });
-        // إجراءات الوكيل تُضاف الناقصة فقط، ولا تغيّر ما عدّله الطبيب
         setLines((ls) => addAgentProcedures(ls, text));
       }
     } catch (err) {
       if (id === reqId.current) setAgent({ status: "done", text: `خطأ في المتصفح: ${err?.message || err}` });
-    }  
-      } else {
-        const text = data.answer || "";
-        setAgent({ status: "done", text });
-        // إجراءات الوكيل تُضاف الناقصة فقط، ولا تغيّر ما عدّله الطبيب
-        setLines((ls) => addAgentProcedures(ls, text));
-      }
-    } } catch (err) {
-  if (id === reqId.current) setAgent({ status: "done", text: `خطأ في المتصفح: ${err?.message || err}` });
-}  
     }
   }
 
@@ -259,39 +242,3 @@ export default function ConvertReport() {
                       </td>
                     </tr>
                   ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
-      )}
-
-      {result && <Estimator lines={lines} setLines={setLines} patientName={name} />}
-
-      {agent.status !== "idle" && (
-        <section className="mt-8 rounded-2xl border border-brand-100 p-6" aria-live="polite">
-          <div className="mb-3 flex items-center gap-3">
-            <span className="rounded-full bg-brand-100 px-3 py-1 text-xs font-bold text-brand-700">AI</span>
-            <h2 className="text-xl font-bold">{t("agentTitle")}</h2>
-          </div>
-          {agent.status === "loading" && (
-            <div className="animate-pulse space-y-3" role="status">
-              <span className="sr-only">{t("agentLoading")}</span>
-              <div className="h-4 w-11/12 rounded bg-brand-100" />
-              <div className="h-4 w-4/5 rounded bg-brand-100" />
-              <div className="h-4 w-2/3 rounded bg-brand-100" />
-            </div>
-          )}
-          {agent.status === "error" && <p className="rounded-xl bg-red-50 p-3 text-red-800">{t("agentError")}</p>}
-          {agent.status === "notconfigured" && <p className="rounded-xl bg-amber-50 p-3 text-amber-800">{t("agentNotConfigured")}</p>}
-          {agent.status === "done" && (
-            <>
-              {agent.text ? <AgentAnswer text={agent.text} /> : <p className="text-brand-900/70">{t("agentEmpty")}</p>}
-              <p className="mt-4 rounded-xl bg-brand-50 p-3 text-sm text-brand-900/70">{t("agentReview")}</p>
-            </>
-          )}
-        </section>
-      )}
-    </main>
-  );
-}
