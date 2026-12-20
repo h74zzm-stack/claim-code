@@ -144,11 +144,7 @@ export default function ConvertReport() {
       }
     } catch (err) {
       if (id === reqId.current) setAgent({ status: "done", text: `خطأ في المتصفح: ${err?.message || err}` });
-    }
-  }
-
-
-        
+    }  
       } else {
         const text = data.answer || "";
         setAgent({ status: "done", text });
@@ -157,9 +153,7 @@ export default function ConvertReport() {
       }
     } } catch (err) {
   if (id === reqId.current) setAgent({ status: "done", text: `خطأ في المتصفح: ${err?.message || err}` });
-}
-
-      
+}  
     }
   }
 
