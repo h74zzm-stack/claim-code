@@ -7,7 +7,7 @@ import { getSession, clearSession } from "../../auth";
 import { matchCodes } from "../../data/match";
 import { saveConvertDraft, slimCode } from "../../claims/draft";
 import { SETTINGS, SECTIONS } from "../../data/codes";
-import { extractPracticeCode } from "../../data/extract";
+
 import { useLang } from "../../lang-provider";
 import BiName from "../../bi-name";
 import AgentAnswer from "../../agent-answer";
@@ -140,7 +140,6 @@ export default function ConvertReport() {
         setAgent({ status: "done", text });
         // إجراءات الوكيل تُضاف الناقصة فقط، ولا تغيّر ما عدّله الطبيب
         setLines((ls) => addAgentProcedures(ls, text));
-        setPracticeCode(extractPracticeCode(text));
       }
     } catch {
       if (id === reqId.current) setAgent({ status: "error", text: "" });
