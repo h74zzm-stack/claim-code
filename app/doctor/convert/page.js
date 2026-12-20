@@ -122,6 +122,7 @@ export default function ConvertReport() {
   }
 
   // يرسل الملاحظة + لغة الواجهة إلى مسار الخادم الداخلي (المفتاح لا يظهر في المتصفح)
+   // يرسل الملاحظة + لغة الواجهة إلى مسار الخادم الداخلي (المفتاح لا يظهر في المتصفح)
   async function analyze() {
     const id = ++reqId.current;
     setAgent({ status: "loading", text: "" });
@@ -134,8 +135,18 @@ export default function ConvertReport() {
       const data = await res.json().catch(() => ({}));
       if (id !== reqId.current) return;
       if (!res.ok) {
-  setAgent({ status: "done", text: `خطأ من الخادم: ${res.status} - ${JSON.stringify(data)}` });
-}
+        setAgent({ status: "done", text: `خطأ من الخادم: ${res.status} - ${JSON.stringify(data)}` });
+      } else {
+        const text = data.answer || "";
+        setAgent({ status: "done", text });
+        // إجراءات الوكيل تُضاف الناقصة فقط، ولا تغيّر ما عدّله الطبيب
+        setLines((ls) => addAgentProcedures(ls, text));
+      }
+    } catch (err) {
+      if (id === reqId.current) setAgent({ status: "done", text: `خطأ في المتصفح: ${err?.message || err}` });
+    }
+  }
+
 
         
       } else {
