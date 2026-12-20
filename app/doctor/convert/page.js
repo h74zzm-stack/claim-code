@@ -134,15 +134,21 @@ export default function ConvertReport() {
       const data = await res.json().catch(() => ({}));
       if (id !== reqId.current) return;
       if (!res.ok) {
-        setAgent({ status: data.error === "not_configured" ? "notconfigured" : "error", text: "" });
+  setAgent({ status: "done", text: `خطأ من الخادم: ${res.status} - ${JSON.stringify(data)}` });
+}
+
+        
       } else {
         const text = data.answer || "";
         setAgent({ status: "done", text });
         // إجراءات الوكيل تُضاف الناقصة فقط، ولا تغيّر ما عدّله الطبيب
         setLines((ls) => addAgentProcedures(ls, text));
       }
-    } catch {
-      if (id === reqId.current) setAgent({ status: "error", text: "" });
+    } } catch (err) {
+  if (id === reqId.current) setAgent({ status: "done", text: `خطأ في المتصفح: ${err?.message || err}` });
+}
+
+      
     }
   }
 
