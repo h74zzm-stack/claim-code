@@ -52,12 +52,18 @@ export async function POST(req) {
     });
 
     if (!res.ok) {
-      return NextResponse.json({ error: "upstream", status: res.status }, { status: 502 });
+  const detail = await res.text().catch(() => "");
+  console.error("Dify error", res.status, detail.slice(0, 500));
+  return NextResponse.json({ error: "upstream", status: res.status }, { status: 502 });
+}
+
     }
 
     const data = await res.json();
     return NextResponse.json({ answer: String(data?.answer ?? "") });
-  } catch {
+  } catch (err) {
+  console.error("Dify fetch failed", err);
+
     return NextResponse.json({ error: "upstream" }, { status: 502 });
   }
 }
